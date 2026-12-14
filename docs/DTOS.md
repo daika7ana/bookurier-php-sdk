@@ -133,11 +133,13 @@ to a case.
 | `HistoryEvent` | `string $date`, `?string $statusId`, `string $statusName`, `string $obs`, `string $sortDate`; `status(): ?Status` | One entry in `awb_history.php` `data` |
 | `PartnerCity` | `string $city`, `string $district`, `string $zip`, `string $zone`, `string $sort`, `string $driver`, `int $kg` | One entry in `get_partner_cities.php` `data` |
 
-`HistoryEvent::$date` is the vendor's `data` value, formatted `dd.mm.yyyy`.
-`$sortDate` is the vendor's `sort_date`, formatted `Y-m-d H:i:s`. An empty
-`status_id` becomes `null`; this is partner-courier free text, and
-`status()` returns `null` for it. Non-numeric and unknown numeric ids also
-return `null`.
+`HistoryEvent::$date` is the vendor's `data` value, formatted `dd.mm.yyyy` or
+`dd.mm.yyyy HH:MM`. `$sortDate` is the vendor's `sort_date`, formatted
+`Y-m-d H:i:s` or `Y-m-d`. `obs` is a string for Bookurier events, while partner
+couriers send a single-key object such as `{"0":"Romania"}`; the SDK flattens
+arrays to newline-separated strings. An empty `status_id` becomes `null`; this
+is partner-courier free text, and `status()` returns `null` for it. Non-numeric
+and unknown numeric ids also return `null`.
 
 `OrderError::$suggestion` is `null` when the service sends none.
 

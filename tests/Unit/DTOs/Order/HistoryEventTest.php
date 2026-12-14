@@ -43,6 +43,26 @@ final class HistoryEventTest extends TestCase
         self::assertSame('In curs de livrare la curier partener', $event->statusName);
     }
 
+    public function testArrayValuesAreFlattenedInsteadOfFailing(): void
+    {
+        $event = HistoryEvent::fromArray([
+            'data' => '10.12.2026 02:37',
+            'status_id' => '',
+            'status_name' => 'Inregistrare in system GLS',
+            'obs' => ['0' => 'Romania'],
+            'sort_date' => '2026-12-10',
+        ]);
+
+        self::assertSame('10.12.2026 02:37', $event->date);
+        self::assertNull($event->statusId);
+        self::assertSame('Romania', $event->obs);
+        self::assertNull($event->status());
+
+        self::assertSame("Observatie 1\nObservatie 2", HistoryEvent::fromArray([
+            'obs' => ['Observatie 1', ['Observatie 2'], ''],
+        ])->obs);
+    }
+
     public function testUnknownStatusIdsDoNotResolve(): void
     {
         $event = HistoryEvent::fromArray(['status_id' => '999']);

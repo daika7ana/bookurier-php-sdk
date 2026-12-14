@@ -13,8 +13,9 @@ final readonly class HistoryEvent
 {
     /**
      * @param string|null $statusId Null when the partner courier sends free text only.
-     * @param string $date Vendor "data", formatted dd.mm.yyyy.
-     * @param string $sortDate Vendor "sort_date", formatted Y-m-d H:i:s.
+     * @param string $date Vendor "data", formatted dd.mm.yyyy or dd.mm.yyyy HH:MM.
+     * @param string $sortDate Vendor "sort_date", formatted Y-m-d H:i:s or Y-m-d.
+     * @param string $obs Vendor "obs"; partner couriers send a single-key object such as {"0":"Romania"}.
      */
     public function __construct(
         public string $date,
@@ -29,15 +30,33 @@ final readonly class HistoryEvent
      */
     public static function fromArray(array $data): self
     {
-        $statusId = $data['status_id'] ?? null;
+        $statusId = self::string($data['status_id'] ?? null);
 
         return new self(
-            date: (string) ($data['data'] ?? ''),
-            statusId: $statusId === null || $statusId === '' ? null : (string) $statusId,
-            statusName: (string) ($data['status_name'] ?? ''),
-            obs: (string) ($data['obs'] ?? ''),
-            sortDate: (string) ($data['sort_date'] ?? ''),
+            date: self::string($data['data'] ?? null),
+            statusId: $statusId === '' ? null : $statusId,
+            statusName: self::string($data['status_name'] ?? null),
+            obs: self::string($data['obs'] ?? null),
+            sortDate: self::string($data['sort_date'] ?? null),
         );
+    }
+
+    private static function string(mixed $value): string
+    {
+        if (is_scalar($value)) {
+            return (string) $value;
+        }
+
+        if (! is_array($value)) {
+            return '';
+        }
+
+        $parts = array_filter(
+            array_map(static fn(mixed $item): string => self::string($item), $value),
+            static fn(string $part): bool => $part !== '',
+        );
+
+        return implode("\n", $parts);
     }
 
     public function status(): ?Status
